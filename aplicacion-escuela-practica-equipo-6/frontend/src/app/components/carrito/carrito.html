@@ -1,0 +1,94 @@
+<div class="carrito-page">
+  <header class="carrito-header">
+    <button id="btn-back" class="btn btn-ghost" (click)="volverAlCatalogo()">← Volver al Catálogo</button>
+    <h1>🧾 Ticket de Venta</h1>
+    @if (!carrito.vacio()) {
+      <button id="btn-vaciar" class="btn btn-ghost btn-sm" (click)="vaciarCarrito()">🗑️ Vaciar</button>
+    }
+  </header>
+
+  <div class="carrito-content">
+    @if (carrito.vacio()) {
+      <div class="empty-cart animate-fade-in">
+        <div class="empty-icon">🛒</div>
+        <h2>Tu carrito está vacío</h2>
+        <p>Agrega productos desde el catálogo para comenzar una venta.</p>
+        <button class="btn btn-primary" (click)="volverAlCatalogo()">Ir al Catálogo</button>
+      </div>
+    } @else {
+      <div class="carrito-layout animate-fade-in">
+        <!-- Items list -->
+        <div class="items-section">
+          @for (item of carrito.items(); track item.id_producto) {
+            <div class="item-row">
+              <div class="item-info">
+                <h3 class="item-name">{{ item.nombre }}</h3>
+                <p class="item-price">${{ item.precio | number:'1.2-2' }} c/u</p>
+              </div>
+              <div class="item-controls">
+                <button class="btn btn-icon btn-outline" (click)="decrementar(item.id_producto, item.cantidad)">−</button>
+                <span class="item-qty">{{ item.cantidad }}</span>
+                <button class="btn btn-icon btn-outline" (click)="incrementar(item.id_producto, item.cantidad)">+</button>
+              </div>
+              <div class="item-subtotal">
+                ${{ (item.precio * item.cantidad) | number:'1.2-2' }}
+              </div>
+              <button class="btn btn-icon btn-ghost item-delete" (click)="eliminar(item.id_producto)">✕</button>
+            </div>
+          }
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-section card">
+          <h2 class="summary-title">Resumen</h2>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>${{ carrito.subtotal() | number:'1.2-2' }}</span>
+          </div>
+          <div class="summary-row">
+            <span>IVA (16%)</span>
+            <span>${{ carrito.iva() | number:'1.2-2' }}</span>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-row summary-total">
+            <span>Total</span>
+            <span>${{ carrito.total() | number:'1.2-2' }}</span>
+          </div>
+
+          @if (error()) {
+            <div class="alert-error">
+              <span>⚠️</span> {{ error() }}
+            </div>
+          }
+
+          <button
+            id="btn-pagar"
+            class="btn btn-primary btn-lg pay-btn"
+            [disabled]="loading()"
+            (click)="pagar()"
+          >
+            @if (loading()) {
+              <span class="spinner"></span> Procesando...
+            } @else {
+              💳 Pagar con Stripe
+            }
+          </button>
+
+          <button
+            id="btn-pagar-efectivo"
+            class="btn btn-success btn-lg pay-btn"
+            [disabled]="loading()"
+            (click)="pagarEnEfectivo()"
+          >
+            @if (loading()) {
+              <span class="spinner"></span> Procesando...
+            } @else {
+              💵 Pagar en efectivo
+            }
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

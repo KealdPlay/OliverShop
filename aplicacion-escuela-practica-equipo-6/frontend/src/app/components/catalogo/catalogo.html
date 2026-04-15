@@ -1,0 +1,123 @@
+<div class="catalogo-page">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo">🛒</span>
+      <h1 class="topbar-title">Oliver Shop</h1>
+    </div>
+    <div class="topbar-center">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          id="search-input"
+          class="search-input"
+          type="text"
+          placeholder="Buscar producto o código de barras..."
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+        />
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="user-greeting">Hola, <strong>{{ userName() }}</strong></span>
+      @if (isAdmin()) {
+        <button id="btn-admin" class="btn btn-outline" (click)="irAAdmin()">
+          ⚙️ Admin Productos
+        </button>
+        <button id="btn-cierre" class="btn btn-outline" (click)="irACierre()">
+          📊 Cierre de Día
+        </button>
+      }
+      <button id="btn-carrito" class="btn btn-primary cart-btn" (click)="irAlCarrito()">
+        🛒 Carrito
+        @if (cantidadCarrito() > 0) {
+          <span class="cart-badge">{{ cantidadCarrito() }}</span>
+        }
+      </button>
+      <button id="btn-logout" class="btn btn-ghost" (click)="cerrarSesion()">Salir</button>
+    </div>
+  </header>
+
+  <main class="catalogo-main">
+    <!-- Category filters -->
+    <div class="category-bar">
+      <button
+        id="cat-todos"
+        class="cat-chip"
+        [class.active]="categoriaSeleccionada() === ''"
+        (click)="categoriaSeleccionada.set('')"
+      >
+        Todos
+      </button>
+      @for (cat of categorias(); track cat) {
+        <button
+          class="cat-chip"
+          [class.active]="categoriaSeleccionada() === cat"
+          (click)="categoriaSeleccionada.set(cat)"
+        >
+          {{ cat }}
+        </button>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+        <p>Cargando productos...</p>
+      </div>
+    } @else if (error()) {
+      <div class="error-state">
+        <p>{{ error() }}</p>
+        <button class="btn btn-outline" (click)="cargarProductos()">Reintentar</button>
+      </div>
+    } @else {
+      <!-- Product grid -->
+      <div class="product-grid">
+        @for (producto of productosFiltrados(); track producto.id_producto) {
+          <div class="product-card animate-fade-in" [class.out-of-stock]="producto.stock <= 0">
+            <div class="product-category">
+              <span class="badge badge-primary">{{ producto.categoria }}</span>
+            </div>
+            <div class="product-info">
+              <h3 class="product-name">{{ producto.nombre }}</h3>
+              <p class="product-barcode">{{ producto.codigo_barras }}</p>
+            </div>
+            <div class="product-bottom">
+              <div class="product-price">${{ producto.precio | number:'1.2-2' }}</div>
+              <div class="product-stock" [class.low]="producto.stock <= 5 && producto.stock > 0">
+                @if (producto.stock > 0) {
+                  {{ producto.stock }} disp.
+                } @else {
+                  Agotado
+                }
+              </div>
+            </div>
+            <button
+              class="btn btn-primary btn-add"
+              [disabled]="producto.stock <= 0"
+              (click)="agregarAlCarrito(producto)"
+            >
+              @if (producto.stock > 0) {
+                + Agregar
+              } @else {
+                Sin stock
+              }
+            </button>
+          </div>
+        } @empty {
+          <div class="empty-state">
+            <p>No se encontraron productos</p>
+          </div>
+        }
+      </div>
+    }
+  </main>
+
+  <!-- Floating cart summary (mobile) -->
+  @if (cantidadCarrito() > 0) {
+    <div class="floating-cart animate-slide-in" (click)="irAlCarrito()">
+      <span>🛒 {{ cantidadCarrito() }} productos</span>
+      <strong>${{ totalCarrito() | number:'1.2-2' }}</strong>
+    </div>
+  }
+</div>

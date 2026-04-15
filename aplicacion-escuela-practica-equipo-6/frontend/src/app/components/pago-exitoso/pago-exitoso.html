@@ -1,0 +1,24 @@
+<div class="status-page">
+  <div class="status-card animate-fade-in">
+    @if (status() === 'loading') {
+      <div class="status-icon loading">⏳</div>
+      <h1>Verificando pago...</h1>
+    } @else {
+      <div class="status-icon success">✅</div>
+      <h1>¡Pago Exitoso!</h1>
+    }
+    <p class="status-message">{{ message() }}</p>
+    
+    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1rem;">
+      <button id="btn-volver-catalogo" class="btn btn-outline" (click)="volverAlCatalogo()">
+        Volver al Catálogo
+      </button>
+
+      @if (idVentaDescarga()) {
+        <button id="btn-descargar-ticket" class="btn btn-primary" (click)="descargarTicket()">
+          📄 Descargar Ticket
+        </button>
+      }
+    </div>
+  </div>
+</div>

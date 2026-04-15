@@ -1,0 +1,247 @@
+<div class="admin-page">
+  <!-- Header -->
+  <header class="admin-header">
+    <button id="btn-back" class="btn btn-ghost" (click)="volverAlCatalogo()">← Volver al Catálogo</button>
+    <h1>📊 Cierre de Día</h1>
+    <div></div>
+  </header>
+
+  <div class="admin-content">
+    <!-- Tab navigation -->
+    <div class="tab-bar">
+      <button
+        id="tab-turno"
+        class="tab-btn"
+        [class.active]="tab() === 'turno'"
+        (click)="tab.set('turno')"
+      >
+        📋 Turno Actual
+      </button>
+      <button
+        id="tab-historial"
+        class="tab-btn"
+        [class.active]="tab() === 'historial'"
+        (click)="tab.set('historial')"
+      >
+        📜 Historial de Cortes
+      </button>
+    </div>
+
+    <!-- ===== TAB: Turno Actual ===== -->
+    @if (tab() === 'turno') {
+
+      @if (error()) {
+        <div class="alert-error">
+          <span>⚠️</span> {{ error() }}
+        </div>
+      }
+
+      <!-- Corte exitoso banner -->
+      @if (corteExitoso()) {
+        <div class="corte-exitoso-banner">
+          <div class="corte-exitoso-icon">✅</div>
+          <h3>Corte de caja realizado</h3>
+          <p>
+            Se registraron <strong>{{ corteExitoso()!.num_ventas }}</strong> ventas
+            por un total de <strong>${{ corteExitoso()!.total_general | number:'1.2-2' }}</strong>
+          </p>
+          <div class="corte-exitoso-detail">
+            <span>💵 ${{ corteExitoso()!.total_efectivo | number:'1.2-2' }}</span>
+            <span>💳 ${{ corteExitoso()!.total_tarjeta | number:'1.2-2' }}</span>
+          </div>
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="loading-state">
+          <div class="loading-spinner"></div>
+          <p>Cargando resumen del turno...</p>
+        </div>
+      } @else if (resumen()) {
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+          <div class="summary-card card-cash">
+            <div class="card-icon">💵</div>
+            <div class="card-body">
+              <span class="card-label">Efectivo</span>
+              <span class="card-value">${{ resumen()!.total_efectivo | number:'1.2-2' }}</span>
+            </div>
+          </div>
+          <div class="summary-card card-stripe">
+            <div class="card-icon">💳</div>
+            <div class="card-body">
+              <span class="card-label">Tarjeta</span>
+              <span class="card-value">${{ resumen()!.total_tarjeta | number:'1.2-2' }}</span>
+            </div>
+          </div>
+          <div class="summary-card card-total">
+            <div class="card-icon">📦</div>
+            <div class="card-body">
+              <span class="card-label">Total General</span>
+              <span class="card-value">${{ resumen()!.total_general | number:'1.2-2' }}</span>
+              <span class="card-sub">{{ resumen()!.num_ventas }} ventas</span>
+            </div>
+          </div>
+        </div>
+
+        @if (resumen()!.fecha_apertura) {
+          <div class="turno-info">
+            Turno iniciado: <strong>{{ formatFecha(resumen()!.fecha_apertura!) }}</strong>
+          </div>
+        } @else {
+          <div class="turno-info">
+            Primer turno — se muestran todas las ventas registradas.
+          </div>
+        }
+
+        <!-- Products sold -->
+        @if (resumen()!.productos.length > 0) {
+          <div class="section">
+            <h2 class="section-title">Productos Vendidos</h2>
+            <div class="table-wrap card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th class="text-right">Cantidad</th>
+                    <th class="text-right">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of resumen()!.productos; track p.id_producto) {
+                    <tr>
+                      <td class="td-nombre">{{ p.nombre }}</td>
+                      <td class="text-right"><strong>{{ p.cantidad }}</strong></td>
+                      <td class="text-right td-precio">${{ p.subtotal | number:'1.2-2' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        <!-- Individual sales -->
+        @if (resumen()!.ventas.length > 0) {
+          <div class="section">
+            <div class="list-header">
+              <h2 class="section-title">Detalle de Ventas</h2>
+              <span class="product-count">{{ resumen()!.ventas.length }} ventas</span>
+            </div>
+            <div class="table-wrap card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Hora</th>
+                    <th>Método</th>
+                    <th class="text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (v of resumen()!.ventas; track v.id_venta) {
+                    <tr>
+                      <td class="td-code">{{ v.id_venta }}</td>
+                      <td>{{ formatHora(v.fecha) }}</td>
+                      <td>
+                        <span class="badge" [class.badge-cash]="v.metodo_pago === 'efectivo'" [class.badge-card]="v.metodo_pago !== 'efectivo'">
+                          {{ formatMetodoPago(v.metodo_pago) }}
+                        </span>
+                      </td>
+                      <td class="text-right td-precio">${{ v.total | number:'1.2-2' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        <!-- Hacer Corte -->
+        @if (resumen()!.num_ventas > 0) {
+          <div class="corte-section">
+            <button
+              id="btn-corte"
+              class="btn btn-corte"
+              [disabled]="loadingCorte()"
+              (click)="abrirConfirmacion()"
+            >
+              @if (loadingCorte()) {
+                <span class="spinner"></span> Procesando...
+              } @else {
+                ✂️ Realizar Corte de Caja
+              }
+            </button>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <p>🕐 No hay ventas registradas en este turno.</p>
+          </div>
+        }
+      }
+    }
+
+    <!-- ===== TAB: Historial ===== -->
+    @if (tab() === 'historial') {
+      @if (loadingHistorial()) {
+        <div class="loading-state">
+          <div class="loading-spinner"></div>
+          <p>Cargando historial...</p>
+        </div>
+      } @else if (historial().length === 0) {
+        <div class="empty-state">
+          <p>No hay cortes registrados aún.</p>
+        </div>
+      } @else {
+        <div class="table-wrap card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Apertura</th>
+                <th>Cierre</th>
+                <th class="text-right">💵 Efectivo</th>
+                <th class="text-right">💳 Tarjeta</th>
+                <th class="text-right">Total</th>
+                <th class="text-right">Ventas</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of historial(); track c.id_corte) {
+                <tr>
+                  <td class="td-code">{{ c.id_corte }}</td>
+                  <td>{{ formatFecha(c.fecha_apertura) }}</td>
+                  <td>{{ formatFecha(c.fecha_cierre) }}</td>
+                  <td class="text-right">${{ c.total_efectivo | number:'1.2-2' }}</td>
+                  <td class="text-right">${{ c.total_tarjeta | number:'1.2-2' }}</td>
+                  <td class="text-right td-precio"><strong>${{ c.total_general | number:'1.2-2' }}</strong></td>
+                  <td class="text-right">{{ c.num_ventas }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Confirmation Modal -->
+  @if (mostrarConfirmacion()) {
+    <div class="modal-overlay" (click)="cerrarConfirmacion()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h3>✂️ Confirmar Corte de Caja</h3>
+        <p>¿Estás seguro de realizar el corte? Esto cerrará el turno actual y registrará los totales.</p>
+        <div class="modal-summary">
+          <div>💵 Efectivo: <strong>${{ resumen()!.total_efectivo | number:'1.2-2' }}</strong></div>
+          <div>💳 Tarjeta: <strong>${{ resumen()!.total_tarjeta | number:'1.2-2' }}</strong></div>
+          <div>📦 Total: <strong>${{ resumen()!.total_general | number:'1.2-2' }}</strong></div>
+          <div>🧾 Ventas: <strong>{{ resumen()!.num_ventas }}</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" (click)="cerrarConfirmacion()">Cancelar</button>
+          <button class="btn btn-corte" (click)="confirmarCorte()">Confirmar Corte</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

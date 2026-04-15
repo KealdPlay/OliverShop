@@ -1,0 +1,64 @@
+<div class="login-container">
+  <div class="login-card animate-fade-in">
+    <div class="login-header">
+      <div class="logo-icon">🛒</div>
+      <h1>Oliver Shop</h1>
+      <p>Sistema Punto de Venta</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="login-form">
+      @if (error()) {
+        <div class="alert-error">
+          <span>⚠️</span> {{ error() }}
+        </div>
+      }
+
+      <div class="form-group">
+        <label class="form-label" for="usuario">Usuario</label>
+        <input
+          id="usuario"
+          class="form-input"
+          type="text"
+          placeholder="Ingresa tu usuario"
+          [ngModel]="usuario()"
+          (ngModelChange)="usuario.set($event)"
+          name="usuario"
+          required
+          autocomplete="username"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="contrasena">Contraseña</label>
+        <input
+          id="contrasena"
+          class="form-input"
+          type="password"
+          placeholder="Ingresa tu contraseña"
+          [ngModel]="contrasena()"
+          (ngModelChange)="contrasena.set($event)"
+          name="contrasena"
+          required
+          autocomplete="current-password"
+        />
+      </div>
+
+      <button
+        id="btn-login"
+        type="submit"
+        class="btn btn-primary btn-lg login-btn"
+        [disabled]="loading() || !usuario() || !contrasena()"
+      >
+        @if (loading()) {
+          <span class="spinner"></span> Ingresando...
+        } @else {
+          Iniciar Sesión
+        }
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <p>¿No tienes cuenta? <a routerLink="/registro" id="link-registro">Regístrate aquí</a></p>
+    </div>
+  </div>
+</div>

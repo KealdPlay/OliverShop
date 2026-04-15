@@ -1,0 +1,99 @@
+<div class="registro-container">
+  <div class="registro-card animate-fade-in">
+    <div class="registro-header">
+      <div class="logo-icon">🛒</div>
+      <h1>Crear Cuenta</h1>
+      <p>Regístrate en Oliver Shop POS</p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="registro-form">
+      @if (error()) {
+        <div class="alert-error">
+          <span>⚠️</span> {{ error() }}
+        </div>
+      }
+
+      @if (success()) {
+        <div class="alert-success">
+          <span>✅</span> {{ success() }}
+        </div>
+      }
+
+      <div class="form-group">
+        <label class="form-label" for="nombre">Nombre Completo</label>
+        <input
+          id="nombre"
+          class="form-input"
+          type="text"
+          placeholder="Ej. Juan Pérez"
+          [ngModel]="nombre()"
+          (ngModelChange)="nombre.set($event)"
+          name="nombre"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-usuario">Usuario</label>
+        <input
+          id="reg-usuario"
+          class="form-input"
+          type="text"
+          placeholder="Nombre de usuario"
+          [ngModel]="usuario()"
+          (ngModelChange)="usuario.set($event)"
+          name="usuario"
+          required
+          autocomplete="username"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-contrasena">Contraseña</label>
+        <input
+          id="reg-contrasena"
+          class="form-input"
+          type="password"
+          placeholder="Mínimo 6 caracteres"
+          [ngModel]="contrasena()"
+          (ngModelChange)="contrasena.set($event)"
+          name="contrasena"
+          required
+          autocomplete="new-password"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-confirmar">Confirmar Contraseña</label>
+        <input
+          id="reg-confirmar"
+          class="form-input"
+          type="password"
+          placeholder="Repite tu contraseña"
+          [ngModel]="confirmar()"
+          (ngModelChange)="confirmar.set($event)"
+          name="confirmar"
+          required
+          autocomplete="new-password"
+        />
+      </div>
+
+      <button
+        id="btn-registro"
+        type="submit"
+        class="btn btn-primary btn-lg registro-btn"
+        [disabled]="loading() || !nombre() || !usuario() || !contrasena() || !confirmar()"
+      >
+        @if (loading()) {
+          <span class="spinner"></span> Registrando...
+        } @else {
+          Crear Cuenta
+        }
+      </button>
+    </form>
+
+    <div class="registro-footer">
+      <p>¿Ya tienes cuenta? <a routerLink="/login" id="link-login">Inicia sesión</a></p>
+    </div>
+  </div>
+</div>

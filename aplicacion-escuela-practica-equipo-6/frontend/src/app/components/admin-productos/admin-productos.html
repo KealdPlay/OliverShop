@@ -1,0 +1,179 @@
+<div class="admin-page">
+  <!-- Header -->
+  <header class="admin-header">
+    <button id="btn-back" class="btn btn-ghost" (click)="volverAlCatalogo()">← Volver al Catálogo</button>
+    <h1>⚙️ Administración de Productos</h1>
+    <div></div>
+  </header>
+
+  <div class="admin-content">
+    <!-- Form -->
+    <div class="form-section card">
+      <h2 class="section-title">Agregar Nuevo Producto</h2>
+
+      @if (error()) {
+        <div class="alert-error">
+          <span>⚠️</span> {{ error() }}
+        </div>
+      }
+      @if (exito()) {
+        <div class="alert-success">
+          <span>✅</span> {{ exito() }}
+        </div>
+      }
+
+      <form class="product-form" (ngSubmit)="agregarProducto()">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-nombre">Nombre del Producto</label>
+            <input
+              id="input-nombre"
+              class="form-input"
+              type="text"
+              placeholder="Ej. Coca-Cola 600ml"
+              [(ngModel)]="form.nombre"
+              name="nombre"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="input-codigo">Código de Barras</label>
+            <input
+              id="input-codigo"
+              class="form-input"
+              type="text"
+              placeholder="Ej. 7501055300007"
+              [(ngModel)]="form.codigo_barras"
+              name="codigo_barras"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-precio">Precio (con IVA incluido)</label>
+            <div class="input-prefix-wrap">
+              <span class="input-prefix">$</span>
+              <input
+                id="input-precio"
+                class="form-input with-prefix"
+                type="number"
+                placeholder="0.00"
+                min="0.01"
+                step="0.01"
+                [(ngModel)]="form.precio"
+                name="precio"
+                required
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="input-stock">Stock Inicial</label>
+            <input
+              id="input-stock"
+              class="form-input"
+              type="number"
+              placeholder="0"
+              min="0"
+              step="1"
+              [(ngModel)]="form.stock"
+              name="stock"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="input-categoria">Categoría</label>
+            <input
+              id="input-categoria"
+              class="form-input"
+              type="text"
+              placeholder="Ej. Bebidas"
+              [(ngModel)]="form.categoria"
+              name="categoria"
+              required
+            />
+          </div>
+        </div>
+
+        <button
+          id="btn-agregar-producto"
+          type="submit"
+          class="btn btn-primary btn-lg submit-btn"
+          [disabled]="loading()"
+        >
+          @if (loading()) {
+            <span class="spinner"></span> Guardando...
+          } @else {
+            + Agregar Producto
+          }
+        </button>
+      </form>
+    </div>
+
+    <!-- Product List -->
+    <div class="list-section">
+      <div class="list-header">
+        <h2 class="section-title">Productos Actuales</h2>
+        <span class="product-count">{{ productos().length }} productos</span>
+      </div>
+
+      @if (loadingLista()) {
+        <div class="loading-state">
+          <div class="loading-spinner"></div>
+          <p>Cargando productos...</p>
+        </div>
+      } @else {
+        <div class="table-wrap card">
+          <table class="product-table">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Código de Barras</th>
+                <th>Categoría</th>
+                <th class="text-right">Precio (c/IVA)</th>
+                <th class="text-right">Stock</th>
+                <th class="text-center">Estado</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of productos(); track p.id_producto) {
+                <tr [class.inactive]="!p.activo">
+                  <td class="td-nombre">{{ p.nombre }}</td>
+                  <td class="td-code">{{ p.codigo_barras }}</td>
+                  <td>
+                    <span class="badge badge-primary">{{ p.categoria }}</span>
+                  </td>
+                  <td class="text-right td-precio">${{ p.precio | number:'1.2-2' }}</td>
+                  <td class="text-right" [class.stock-low]="p.stock <= 5 && p.stock > 0" [class.stock-out]="p.stock <= 0">
+                    {{ p.stock }}
+                  </td>
+                  <td class="text-center">
+                    @if (p.activo) {
+                      <span class="status-badge active">Activo</span>
+                    } @else {
+                      <span class="status-badge inactive">Inactivo</span>
+                    }
+                  </td>
+                  <td class="text-center" style="display: flex; gap: 0.5rem; justify-content: center;">
+                    <button class="btn btn-sm btn-outline" (click)="sumarStock(p)" [disabled]="loadingLista() || loading()">
+                      + Stock
+                    </button>
+                    <button class="btn btn-sm" [class.btn-outline]="!p.activo" [class.btn-danger]="p.activo" (click)="toggleEstado(p)" [disabled]="loadingLista() || loading()">
+                      {{ p.activo ? 'Desactivar' : 'Activar' }}
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="empty-row">No hay productos registrados.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+</div>
